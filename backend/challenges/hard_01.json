@@ -1,0 +1,24 @@
+{
+  "id": "hard_01",
+  "title": "Trade Analytics",
+  "difficulty": "hard",
+  "order": 11,
+  "story": "Fleet Command is restructuring the entire trade network. Admiral Thorn needs a complete profitability analysis of every active trade route — not just raw numbers, but each route's rank and its proportional share of total fleet profit. 'I need to see which routes carry the fleet and which are dead weight. Rank them, and show me what percentage each route contributes to the whole. This is the data that will decide which routes survive the restructuring.'",
+  "objective": "Use RANK() and RATIO_TO_REPORT() window functions to rank active trade routes by profitability and show each route's percentage of total profitability.",
+  "hints": [
+    "RANK() OVER (ORDER BY PROFITABILITY DESC) assigns a rank to each row.",
+    "RATIO_TO_REPORT(PROFITABILITY) OVER () calculates each row's share of the total.",
+    "Filter for ACTIVE = TRUE and multiply the ratio by 100 for a percentage."
+  ],
+  "tables_used": ["TRADE_ROUTES", "STAR_SYSTEMS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["PROFIT_RANK", "PROFIT_SHARE_PCT"]},
+      {"type": "row_count", "min": 50},
+      {"type": "order_check", "column": "PROFIT_RANK", "direction": "ASC"}
+    ]
+  },
+  "solution": "SELECT tr.ROUTE_ID, s1.SYSTEM_NAME AS FROM_SYSTEM_NAME, s2.SYSTEM_NAME AS TO_SYSTEM_NAME, tr.PROFITABILITY, RANK() OVER (ORDER BY tr.PROFITABILITY DESC) AS PROFIT_RANK, ROUND(RATIO_TO_REPORT(tr.PROFITABILITY) OVER () * 100, 2) AS PROFIT_SHARE_PCT FROM TRADE_ROUTES tr JOIN STAR_SYSTEMS s1 ON tr.FROM_SYSTEM = s1.SYSTEM_ID JOIN STAR_SYSTEMS s2 ON tr.TO_SYSTEM = s2.SYSTEM_ID WHERE tr.ACTIVE = TRUE ORDER BY PROFIT_RANK ASC",
+  "reward_text": "The trade network unfolds in ranked precision — every active route assigned its position and profit share. Admiral Thorn studies the top 10 routes that carry over 40% of fleet revenue. 'These are our lifelines. The bottom quarter gets decommissioned.' She turns to you. 'Navigator, your analytics just reshaped the fleet's economic future. Window functions aren't just SQL — they're strategic weapons.'"
+}

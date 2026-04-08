@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.pem
+*.crt
+node_modules/
+dist/
+.vite/
+.gstack/
+.claude/
+jade-proj/

@@ -1,0 +1,24 @@
+{
+  "id": "easy_05",
+  "title": "Top Worlds",
+  "difficulty": "easy",
+  "order": 5,
+  "story": "The Colonization Board has called an emergency session. With resources stretched thin, they can only support the largest existing colonies. Councilor Mira needs the top 10 most populated planets — names, types, and population figures. 'Skip any planets with unknown population data,' she warns. 'We can't allocate resources based on guesses.'",
+  "objective": "Select the top 10 planets by POPULATION (descending), showing PLANET_NAME, PLANET_TYPE, and POPULATION. Exclude planets with NULL population.",
+  "hints": [
+    "Use ORDER BY POPULATION DESC to sort from highest to lowest.",
+    "LIMIT 10 restricts the result to only the first 10 rows.",
+    "Use WHERE POPULATION IS NOT NULL to exclude unknown population values."
+  ],
+  "tables_used": ["PLANETS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["PLANET_NAME", "POPULATION"]},
+      {"type": "row_count", "exact": 10},
+      {"type": "order_check", "column": "POPULATION", "direction": "DESC"}
+    ]
+  },
+  "solution": "SELECT PLANET_NAME, PLANET_TYPE, POPULATION FROM PLANETS WHERE POPULATION IS NOT NULL ORDER BY POPULATION DESC LIMIT 10",
+  "reward_text": "Ten worlds, billions of souls. The Colonization Board studies the list intently. Councilor Mira nods with satisfaction. 'These are our priority colonies. Resources will flow to them first. Navigator, your data just shaped interstellar policy. Well done.'"
+}

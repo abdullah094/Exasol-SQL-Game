@@ -1,0 +1,24 @@
+{
+  "id": "easy_03",
+  "title": "Crew Roster",
+  "difficulty": "easy",
+  "order": 3,
+  "story": "Captain Rhea's voice comes through the intercom: 'Navigator, I need a full crew roster for inspection. List every crew member — their name, species, role, and which ship they're assigned to. Sort it by ship assignment first, then by name. I want this organized and ready before the Admiral's review.'",
+  "objective": "Select CREW_NAME, SPECIES, ROLE, and ASSIGNED_SHIP from CREW_MEMBERS, ordered by ASSIGNED_SHIP then CREW_NAME.",
+  "hints": [
+    "You can ORDER BY multiple columns separated by commas.",
+    "The first column in ORDER BY is the primary sort; the second breaks ties.",
+    "Select only the four columns requested: CREW_NAME, SPECIES, ROLE, ASSIGNED_SHIP."
+  ],
+  "tables_used": ["CREW_MEMBERS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["CREW_NAME", "SPECIES", "ROLE", "ASSIGNED_SHIP"]},
+      {"type": "row_count", "exact": 80},
+      {"type": "order_check", "column": "ASSIGNED_SHIP", "direction": "ASC"}
+    ]
+  },
+  "solution": "SELECT CREW_NAME, SPECIES, ROLE, ASSIGNED_SHIP FROM CREW_MEMBERS ORDER BY ASSIGNED_SHIP ASC, CREW_NAME ASC",
+  "reward_text": "The crew roster materializes on screen — 80 souls across the fleet, neatly organized by ship. Captain Rhea reviews it with a practiced eye. 'Clean, organized, complete. The Admiral will be impressed. You're proving your worth quickly, Navigator.'"
+}

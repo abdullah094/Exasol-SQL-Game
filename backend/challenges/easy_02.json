@@ -1,0 +1,24 @@
+{
+  "id": "easy_02",
+  "title": "Habitable Worlds",
+  "difficulty": "easy",
+  "order": 2,
+  "story": "Dr. Lyra, the chief xenobiologist, rushes onto the bridge clutching a data pad. 'Navigator! We need to plan our exploration route and I need every star system that has a confirmed habitable zone. Don't clutter the results with coordinate data — just the system names and how far away they are. Lives depend on this list.'",
+  "objective": "Select SYSTEM_NAME and DISTANCE_LY from STAR_SYSTEMS where HAS_HABITABLE_ZONE is TRUE.",
+  "hints": [
+    "Use SELECT with specific column names instead of * to limit your output.",
+    "WHERE filters rows — use it to check if HAS_HABITABLE_ZONE is TRUE.",
+    "Boolean columns in Exasol can be compared with = TRUE or simply used as a condition."
+  ],
+  "tables_used": ["STAR_SYSTEMS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["SYSTEM_NAME", "DISTANCE_LY"]},
+      {"type": "row_count", "min": 15, "max": 30},
+      {"type": "no_column", "columns": ["X_COORD", "Y_COORD", "Z_COORD"]}
+    ]
+  },
+  "solution": "SELECT SYSTEM_NAME, DISTANCE_LY FROM STAR_SYSTEMS WHERE HAS_HABITABLE_ZONE = TRUE",
+  "reward_text": "Dr. Lyra's eyes light up as the list populates. 'Wonderful! More habitable zones than we expected. Each one of these systems could harbor life — or at least support a colony. You've just narrowed our search by orders of magnitude, Navigator.'"
+}

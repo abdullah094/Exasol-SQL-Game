@@ -1,0 +1,23 @@
+{
+  "id": "medium_01",
+  "title": "Decode Cargo Codes",
+  "difficulty": "medium",
+  "order": 6,
+  "story": "Intelligence Officer Kael intercepts a coded supply report. Every cargo entry uses a composite code — the type and subtype joined by a hyphen, like 'ORE-TIT' or 'BIO-MED'. 'I need you to crack these apart, Navigator. Extract just the main cargo type — the part before the dash — and tell me how many shipments we have of each type. We suspect someone is smuggling under a legitimate type prefix.'",
+  "objective": "Use REGEXP_SUBSTR or string functions to extract the cargo type prefix (before the hyphen) from CARGO_TYPE, then GROUP BY the extracted type and COUNT the shipments.",
+  "hints": [
+    "REGEXP_SUBSTR(CARGO_TYPE, '^[^-]+') extracts everything before the first hyphen.",
+    "You can also use SUBSTR and INSTR: SUBSTR(CARGO_TYPE, 1, INSTR(CARGO_TYPE, '-') - 1).",
+    "Remember to GROUP BY the same expression you use in SELECT."
+  ],
+  "tables_used": ["CARGO_MANIFESTS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "row_count", "min": 4},
+      {"type": "value_in_column", "column": "CARGO_TYPE_PREFIX", "value": "ORE"}
+    ]
+  },
+  "solution": "SELECT REGEXP_SUBSTR(CARGO_TYPE, '^[^-]+') AS CARGO_TYPE_PREFIX, COUNT(*) AS SHIPMENT_COUNT FROM CARGO_MANIFESTS GROUP BY REGEXP_SUBSTR(CARGO_TYPE, '^[^-]+')",
+  "reward_text": "The cargo types separate cleanly — ORE, BIO, TECH, FUEL, and more, each with a shipment count. Officer Kael studies the numbers intently. 'Interesting... the ORE prefix has far more shipments than expected. Could be nothing. Could be everything. Your string parsing skills just opened a new lead, Navigator.'"
+}

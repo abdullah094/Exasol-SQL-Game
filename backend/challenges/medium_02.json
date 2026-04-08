@@ -1,0 +1,23 @@
+{
+  "id": "medium_02",
+  "title": "Route Report",
+  "difficulty": "medium",
+  "order": 7,
+  "story": "Admiral Thorn is planning a fleet-wide logistics overhaul. For each origin system, she needs a single line showing all reachable destinations via active trade routes — not one row per route, but a clean comma-separated summary. 'I don't want to scroll through hundreds of rows. Give me one line per origin with all its destinations listed together.'",
+  "objective": "Use LISTAGG to aggregate destination system names per origin system from active trade routes. Join TRADE_ROUTES with STAR_SYSTEMS to get readable system names.",
+  "hints": [
+    "LISTAGG(column, ', ') WITHIN GROUP (ORDER BY column) concatenates values into a single string.",
+    "You'll need to join TRADE_ROUTES to STAR_SYSTEMS twice — once for FROM_SYSTEM and once for TO_SYSTEM.",
+    "Filter for ACTIVE = TRUE to only include active trade routes."
+  ],
+  "tables_used": ["TRADE_ROUTES", "STAR_SYSTEMS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["ORIGIN_SYSTEM_NAME", "DESTINATIONS"]},
+      {"type": "row_count", "min": 20}
+    ]
+  },
+  "solution": "SELECT s1.SYSTEM_NAME AS ORIGIN_SYSTEM_NAME, LISTAGG(s2.SYSTEM_NAME, ', ') WITHIN GROUP (ORDER BY s2.SYSTEM_NAME) AS DESTINATIONS FROM TRADE_ROUTES tr JOIN STAR_SYSTEMS s1 ON tr.FROM_SYSTEM = s1.SYSTEM_ID JOIN STAR_SYSTEMS s2 ON tr.TO_SYSTEM = s2.SYSTEM_ID WHERE tr.ACTIVE = TRUE GROUP BY s1.SYSTEM_NAME ORDER BY s1.SYSTEM_NAME",
+  "reward_text": "The report condenses beautifully — each origin system on a single line, its reachable destinations flowing in a tidy comma-separated list. Admiral Thorn reviews the output with a rare smile. 'Now this is what I call actionable intelligence. I can see our entire logistics network at a glance. Impressive work, Navigator.'"
+}

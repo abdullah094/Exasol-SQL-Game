@@ -1,0 +1,23 @@
+{
+  "id": "hard_05",
+  "title": "Federation Database",
+  "difficulty": "hard",
+  "order": 15,
+  "story": "The Galactic Federation has requested a comprehensive intelligence report on every known star system. This isn't a simple query — it's the ultimate test of your data navigation skills. For each system, they need planet counts, crew assigned, total cargo value flowing through, number of trade routes, transmission activity, and a final ranking by overall activity. 'This is the query that proves you're not just a navigator — you're THE navigator. Combine everything we have into one unified view.'",
+  "objective": "Write a complex query joining multiple tables with window functions to create a system intelligence report. For each star system show: planet count, crew count, total cargo value (in + out), trade route count, transmission count, and the system's rank by total activity.",
+  "hints": [
+    "Use LEFT JOINs to keep all systems even if they have no planets, crew, cargo, etc.",
+    "Aggregate each table separately in subqueries or CTEs, then join them together.",
+    "Total activity could be the sum of all counts; use RANK() OVER (ORDER BY total_activity DESC) for ranking."
+  ],
+  "tables_used": ["STAR_SYSTEMS", "PLANETS", "CREW_MEMBERS", "CARGO_MANIFESTS", "TRADE_ROUTES", "ALIEN_TRANSMISSIONS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["SYSTEM_NAME"]},
+      {"type": "row_count", "min": 30}
+    ]
+  },
+  "solution": "WITH planet_counts AS (SELECT SYSTEM_ID, COUNT(*) AS PLANET_COUNT FROM PLANETS GROUP BY SYSTEM_ID), cargo_values AS (SELECT SYSTEM_ID, SUM(VALUE_CREDITS) AS TOTAL_CARGO_VALUE FROM (SELECT ORIGIN_SYSTEM AS SYSTEM_ID, VALUE_CREDITS FROM CARGO_MANIFESTS UNION ALL SELECT DEST_SYSTEM AS SYSTEM_ID, VALUE_CREDITS FROM CARGO_MANIFESTS) GROUP BY SYSTEM_ID), route_counts AS (SELECT SYSTEM_ID, COUNT(*) AS ROUTE_COUNT FROM (SELECT FROM_SYSTEM AS SYSTEM_ID FROM TRADE_ROUTES UNION ALL SELECT TO_SYSTEM AS SYSTEM_ID FROM TRADE_ROUTES) GROUP BY SYSTEM_ID), transmission_counts AS (SELECT SOURCE_SYSTEM AS SYSTEM_ID, COUNT(*) AS TRANSMISSION_COUNT FROM ALIEN_TRANSMISSIONS GROUP BY SOURCE_SYSTEM) SELECT s.SYSTEM_NAME, s.STAR_TYPE, s.DISTANCE_LY, COALESCE(pc.PLANET_COUNT, 0) AS PLANET_COUNT, COALESCE(cv.TOTAL_CARGO_VALUE, 0) AS TOTAL_CARGO_VALUE, COALESCE(rc.ROUTE_COUNT, 0) AS ROUTE_COUNT, COALESCE(tc.TRANSMISSION_COUNT, 0) AS TRANSMISSION_COUNT, COALESCE(pc.PLANET_COUNT, 0) + COALESCE(rc.ROUTE_COUNT, 0) + COALESCE(tc.TRANSMISSION_COUNT, 0) AS TOTAL_ACTIVITY, RANK() OVER (ORDER BY COALESCE(pc.PLANET_COUNT, 0) + COALESCE(rc.ROUTE_COUNT, 0) + COALESCE(tc.TRANSMISSION_COUNT, 0) DESC) AS ACTIVITY_RANK FROM STAR_SYSTEMS s LEFT JOIN planet_counts pc ON s.SYSTEM_ID = pc.SYSTEM_ID LEFT JOIN cargo_values cv ON s.SYSTEM_ID = cv.SYSTEM_ID LEFT JOIN route_counts rc ON s.SYSTEM_ID = rc.SYSTEM_ID LEFT JOIN transmission_counts tc ON s.SYSTEM_ID = tc.SYSTEM_ID ORDER BY ACTIVITY_RANK ASC",
+  "reward_text": "The Federation Database materializes in all its glory — every star system in the quadrant, enriched with planet counts, cargo flows, trade routes, transmission activity, and a definitive activity ranking. The bridge crew stares in awe at the holographic display. Captain Rhea stands and places a hand on your shoulder. 'Navigator, when you boarded this ship, you could barely query a star chart. Now you've built the most comprehensive intelligence report in fleet history. The Galactic Federation will remember the name of the Data Navigator who unified their data. Welcome to the bridge crew — permanently.'"
+}

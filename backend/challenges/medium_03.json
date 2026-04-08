@@ -1,0 +1,23 @@
+{
+  "id": "medium_03",
+  "title": "Crew Similarity",
+  "difficulty": "medium",
+  "order": 8,
+  "story": "Security Chief Orin has a troubling suspicion. Two crew members may be the same individual operating under slightly different aliases — a common tactic for spies and deserters. 'Navigator, I need you to cross-reference every crew name against every other crew name and find pairs that are suspiciously similar. Use fuzzy matching — names within an edit distance of 2 could be aliases of the same person.'",
+  "objective": "Use EDIT_DISTANCE to find pairs of crew members whose names are within edit distance 2. Perform a self-join on CREW_MEMBERS, excluding self-matches and duplicate pairs.",
+  "hints": [
+    "EDIT_DISTANCE(string1, string2) returns the Levenshtein distance between two strings.",
+    "Self-join: JOIN CREW_MEMBERS c2 ON c1.CREW_ID < c2.CREW_ID avoids self-matches and duplicates.",
+    "Filter with WHERE EDIT_DISTANCE(c1.CREW_NAME, c2.CREW_NAME) <= 2."
+  ],
+  "tables_used": ["CREW_MEMBERS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["CREW_NAME_1", "CREW_NAME_2"]},
+      {"type": "row_count", "min": 1}
+    ]
+  },
+  "solution": "SELECT c1.CREW_NAME AS CREW_NAME_1, c1.ROLE AS ROLE_1, c2.CREW_NAME AS CREW_NAME_2, c2.ROLE AS ROLE_2, EDIT_DISTANCE(c1.CREW_NAME, c2.CREW_NAME) AS NAME_DISTANCE FROM CREW_MEMBERS c1 JOIN CREW_MEMBERS c2 ON c1.CREW_ID < c2.CREW_ID WHERE EDIT_DISTANCE(c1.CREW_NAME, c2.CREW_NAME) <= 2 ORDER BY NAME_DISTANCE ASC",
+  "reward_text": "Matches appear on screen — name pairs that differ by just one or two characters. Security Chief Orin leans forward, eyes narrowing. 'There. Those two — one letter apart, different ships, different roles. That's no coincidence. Navigator, you may have just exposed a mole in our fleet.'"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "hard_02",
+  "title": "Trend Detection",
+  "difficulty": "hard",
+  "order": 12,
+  "story": "The Economic Intelligence Division has detected anomalies in cargo shipment patterns. They suspect a gradual decline in trade value, but they need proof. 'Navigator, I need a month-by-month breakdown of total shipment value, and critically, I need to see the change from each month to the previous one. If there's a downward trend, we need to act before the fleet's economy collapses.'",
+  "objective": "Use DATE_TRUNC or EXTRACT to group cargo by month, calculate total VALUE_CREDITS per month, then use LAG() to show the previous month's value and the month-over-month change.",
+  "hints": [
+    "DATE_TRUNC('MONTH', SHIP_DATE) truncates dates to the first of each month.",
+    "LAG(column) OVER (ORDER BY ...) returns the value from the previous row.",
+    "Calculate the change as current month total minus LAG value."
+  ],
+  "tables_used": ["CARGO_MANIFESTS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["SHIP_MONTH", "PREV_MONTH_VALUE"]},
+      {"type": "row_count", "min": 6}
+    ]
+  },
+  "solution": "SELECT SHIP_MONTH, MONTHLY_VALUE, LAG(MONTHLY_VALUE) OVER (ORDER BY SHIP_MONTH) AS PREV_MONTH_VALUE, MONTHLY_VALUE - LAG(MONTHLY_VALUE) OVER (ORDER BY SHIP_MONTH) AS VALUE_CHANGE FROM (SELECT DATE_TRUNC('MONTH', SHIP_DATE) AS SHIP_MONTH, SUM(VALUE_CREDITS) AS MONTHLY_VALUE FROM CARGO_MANIFESTS GROUP BY DATE_TRUNC('MONTH', SHIP_DATE)) sub ORDER BY SHIP_MONTH",
+  "reward_text": "The trend line materializes — month after month of cargo value, with the previous month's figure right alongside for comparison. The changes tell a story: some months surge, others dip. The Economic Intelligence chief traces the pattern with a finger. 'There. Three consecutive months of decline in Q3. That's not random — that's a blockade effect. Navigator, your trend analysis just identified an economic attack in progress.'"
+}

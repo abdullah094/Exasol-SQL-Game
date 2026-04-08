@@ -1,0 +1,25 @@
+{
+  "id": "easy_01",
+  "title": "First Contact",
+  "difficulty": "easy",
+  "order": 1,
+  "story": "You've just boarded the starship Exasolia as its newest Data Navigator. The bridge hums with energy as holographic star charts flicker to life around you. Commander Vex turns from the main console and nods. 'Navigator, your first task is simple but essential — pull up the full star chart and list every known star system, starting with the closest. We need to know what's in our neighborhood before we plot a course into the unknown.'",
+  "objective": "Select all columns from STAR_SYSTEMS, ordered by DISTANCE_LY ascending.",
+  "hints": [
+    "Use SELECT * to retrieve all columns from a table.",
+    "The ORDER BY clause sorts results — use ASC for ascending (nearest first).",
+    "The table you need is STAR_SYSTEMS and the distance column is DISTANCE_LY."
+  ],
+  "tables_used": ["STAR_SYSTEMS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["SYSTEM_NAME", "DISTANCE_LY"]},
+      {"type": "row_count", "min": 50},
+      {"type": "order_check", "column": "DISTANCE_LY", "direction": "ASC"},
+      {"type": "value_at", "row": 0, "column": "SYSTEM_NAME", "value": "Sol"}
+    ]
+  },
+  "solution": "SELECT * FROM STAR_SYSTEMS ORDER BY DISTANCE_LY ASC",
+  "reward_text": "Excellent work, Navigator! The star chart glows with 60 systems mapped from nearest to farthest. Sol sits right at the top — home. Commander Vex gives an approving nod. 'Good. You know your way around a database. Let's see what else you can do.'"
+}

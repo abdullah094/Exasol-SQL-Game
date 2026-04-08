@@ -1,0 +1,23 @@
+{
+  "id": "medium_04",
+  "title": "Supply Chain CTE",
+  "difficulty": "medium",
+  "order": 9,
+  "story": "The logistics division has a critical question: which cargo shipments originate from systems close to Sol (within 50 light-years) and are headed to systems with habitable zones? This information will shape our supply chain priorities. 'Navigator, this requires layered thinking — first identify the nearby systems, then trace the cargo to habitable destinations. Show me you can think in steps.'",
+  "objective": "Use a CTE (WITH clause) to first identify star systems within 50 LY of Sol, then join with CARGO_MANIFESTS and destination STAR_SYSTEMS to find cargo heading to habitable zones.",
+  "hints": [
+    "A CTE starts with WITH cte_name AS (SELECT ...) followed by your main query.",
+    "First CTE: select systems where DISTANCE_LY <= 50.",
+    "Join CARGO_MANIFESTS on ORIGIN_SYSTEM to your CTE, then join STAR_SYSTEMS on DEST_SYSTEM and filter for HAS_HABITABLE_ZONE = TRUE."
+  ],
+  "tables_used": ["STAR_SYSTEMS", "CARGO_MANIFESTS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["MANIFEST_ID", "CARGO_TYPE"]},
+      {"type": "row_count", "min": 5}
+    ]
+  },
+  "solution": "WITH nearby_systems AS (SELECT SYSTEM_ID, SYSTEM_NAME FROM STAR_SYSTEMS WHERE DISTANCE_LY <= 50) SELECT cm.MANIFEST_ID, cm.CARGO_TYPE, cm.QUANTITY, cm.VALUE_CREDITS, ns.SYSTEM_NAME AS ORIGIN_NAME, ds.SYSTEM_NAME AS DEST_NAME FROM CARGO_MANIFESTS cm JOIN nearby_systems ns ON cm.ORIGIN_SYSTEM = ns.SYSTEM_ID JOIN STAR_SYSTEMS ds ON cm.DEST_SYSTEM = ds.SYSTEM_ID WHERE ds.HAS_HABITABLE_ZONE = TRUE ORDER BY cm.VALUE_CREDITS DESC",
+  "reward_text": "The CTE elegantly layers the logic — nearby origins feeding into habitable destinations. The cargo flows light up on the holographic map like golden threads connecting stars. 'Beautiful,' the logistics chief murmurs. 'Now we can see exactly which supply lines matter most. Navigator, your structured thinking just optimized our entire supply chain.'"
+}

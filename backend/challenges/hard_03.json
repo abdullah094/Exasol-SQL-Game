@@ -1,0 +1,23 @@
+{
+  "id": "hard_03",
+  "title": "Decrypt Transmissions",
+  "difficulty": "hard",
+  "order": 13,
+  "story": "The communications array has been receiving alien transmissions for months, but they're all encoded. Cryptanalysis confirms it's a simple Caesar cipher with a shift of 3 — each letter in the message was shifted forward by 3 positions. 'Navigator, we need you to create a decryption tool directly in the database. Write a Python UDF that reverses the cipher, then run it against every transmission. The decoded messages could contain anything — coordinates, warnings, or first contact protocols.'",
+  "objective": "Create a Python UDF called CAESAR_DECODE that shifts each letter back by 3 positions, then use it to decode all transmissions from ALIEN_TRANSMISSIONS.",
+  "hints": [
+    "CREATE PYTHON3 SCALAR SCRIPT defines a UDF in Exasol. The function receives and returns values.",
+    "For the cipher: shift each letter back by 3. Use chr() and ord() with modular arithmetic.",
+    "After creating the UDF, query: SELECT TRANSMISSION_ID, CAESAR_DECODE(MESSAGE_RAW) FROM ALIEN_TRANSMISSIONS."
+  ],
+  "tables_used": ["ALIEN_TRANSMISSIONS"],
+  "allows_ddl": true,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["TRANSMISSION_ID"]},
+      {"type": "row_count", "min": 50}
+    ]
+  },
+  "solution": "CREATE OR REPLACE PYTHON3 SCALAR SCRIPT SPACE_EXPLORER.CAESAR_DECODE(input_text VARCHAR(2000)) RETURNS VARCHAR(2000) AS\ndef run(ctx):\n    text = ctx.input_text\n    if text is None:\n        return None\n    result = []\n    for ch in text:\n        if ch.isalpha():\n            base = ord('A') if ch.isupper() else ord('a')\n            result.append(chr((ord(ch) - base - 3) % 26 + base))\n        else:\n            result.append(ch)\n    return ''.join(result)\n/\n\nSELECT TRANSMISSION_ID, SOURCE_SYSTEM, MESSAGE_RAW, SPACE_EXPLORER.CAESAR_DECODE(MESSAGE_RAW) AS DECODED_MESSAGE FROM ALIEN_TRANSMISSIONS ORDER BY TRANSMISSION_ID",
+  "reward_text": "The UDF compiles and executes flawlessly. One by one, garbled alien messages transform into readable text. The bridge falls silent as the decoded words scroll across the screen. Some are trade offers. Some are star charts. And one... one is a warning. 'Navigator,' the Captain whispers, 'you just gave us ears in the cosmos. Whatever comes next, we'll be ready because of you.'"
+}

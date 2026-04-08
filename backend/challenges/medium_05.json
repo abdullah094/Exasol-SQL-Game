@@ -1,0 +1,22 @@
+{
+  "id": "medium_05",
+  "title": "Cargo Merge",
+  "difficulty": "medium",
+  "order": 10,
+  "story": "Data integrity alarms are blaring. The automated cargo routing system has flagged a potential corruption issue — some manifests appear to list the same system as both origin AND destination. That should be impossible; cargo doesn't ship to itself. 'Navigator, before we run any MERGE updates to fix this, we need to identify every affected record. Find all manifests where the origin and destination are the same system. This is our data quality audit.'",
+  "objective": "Find all cargo manifests where ORIGIN_SYSTEM equals DEST_SYSTEM (a data quality check for self-referencing shipments).",
+  "hints": [
+    "Compare two columns in the same table with WHERE ORIGIN_SYSTEM = DEST_SYSTEM.",
+    "Include MANIFEST_ID so each problematic record can be individually tracked.",
+    "This is a simple WHERE clause — no joins needed."
+  ],
+  "tables_used": ["CARGO_MANIFESTS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["MANIFEST_ID", "ORIGIN_SYSTEM", "DEST_SYSTEM"]}
+    ]
+  },
+  "solution": "SELECT MANIFEST_ID, ORIGIN_SYSTEM, DEST_SYSTEM, CARGO_TYPE, VALUE_CREDITS, STATUS FROM CARGO_MANIFESTS WHERE ORIGIN_SYSTEM = DEST_SYSTEM ORDER BY MANIFEST_ID",
+  "reward_text": "The corrupted records surface immediately — cargo manifests that loop back to their own origin. The data integrity team marks each one for correction. 'These phantom shipments were throwing off our logistics projections,' the lead analyst explains. 'Navigator, your audit just saved us from allocating resources to routes that don't exist. In a real scenario, we'd MERGE these corrections in — but finding the problem is always the hardest part.'"
+}

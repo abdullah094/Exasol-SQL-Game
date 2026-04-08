@@ -1,0 +1,23 @@
+{
+  "id": "hard_04",
+  "title": "Signal Analysis",
+  "difficulty": "hard",
+  "order": 14,
+  "story": "The science team has been collecting alien signal strength data for months, but raw numbers tell only part of the story. Dr. Lyra needs a full statistical profile: averages, standard deviations, and median values for each source system. 'Some systems emit consistent signals — others are erratic. The statistics will tell us which signals are natural phenomena and which might be intentional communication. Navigator, we need rigorous analysis.'",
+  "objective": "Use PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY SIGNAL_STRENGTH), STDDEV, and AVG to compute signal strength statistics grouped by SOURCE_SYSTEM.",
+  "hints": [
+    "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY column) calculates the median.",
+    "STDDEV(column) computes the standard deviation — high values mean erratic signals.",
+    "Group all statistics by SOURCE_SYSTEM and include COUNT for sample size."
+  ],
+  "tables_used": ["ALIEN_TRANSMISSIONS", "STAR_SYSTEMS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["AVG_SIGNAL", "MEDIAN_SIGNAL", "STDDEV_SIGNAL"]},
+      {"type": "row_count", "min": 10}
+    ]
+  },
+  "solution": "SELECT s.SYSTEM_NAME, COUNT(*) AS TRANSMISSION_COUNT, ROUND(AVG(at.SIGNAL_STRENGTH), 2) AS AVG_SIGNAL, ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY at.SIGNAL_STRENGTH), 2) AS MEDIAN_SIGNAL, ROUND(STDDEV(at.SIGNAL_STRENGTH), 2) AS STDDEV_SIGNAL FROM ALIEN_TRANSMISSIONS at JOIN STAR_SYSTEMS s ON at.SOURCE_SYSTEM = s.SYSTEM_ID GROUP BY s.SYSTEM_NAME HAVING COUNT(*) >= 2 ORDER BY STDDEV_SIGNAL DESC",
+  "reward_text": "The statistical profiles crystallize — averages, medians, and standard deviations for every signal source. Dr. Lyra's eyes widen at two systems with impossibly low standard deviations. 'These signals are too consistent to be natural. Stars don't pulse with that kind of regularity. Navigator, your analysis just identified two candidate systems for intelligent extraterrestrial communication. This changes everything.'"
+}

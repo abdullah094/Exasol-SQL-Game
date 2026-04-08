@@ -1,0 +1,24 @@
+{
+  "id": "easy_04",
+  "title": "Cargo Count",
+  "difficulty": "easy",
+  "order": 4,
+  "story": "Quartermaster Dax slams his fist on the console. 'We've got cargo scattered across a dozen systems and I can't tell what's been delivered, what's still in transit, and what we've lost! Navigator, I need a summary — group every shipment by its status and give me the count and total credit value for each. I need to report losses to Command.'",
+  "objective": "Count cargo manifests grouped by STATUS, showing the count and total VALUE_CREDITS per status.",
+  "hints": [
+    "GROUP BY collects rows with the same value into summary rows.",
+    "Use COUNT(*) to count rows in each group and SUM() for totals.",
+    "Make sure to include STATUS in both your SELECT and GROUP BY clauses."
+  ],
+  "tables_used": ["CARGO_MANIFESTS"],
+  "allows_ddl": false,
+  "validation": {
+    "rules": [
+      {"type": "columns_present", "columns": ["STATUS"]},
+      {"type": "row_count", "min": 3, "max": 5},
+      {"type": "distinct_count", "column": "STATUS", "count": 4}
+    ]
+  },
+  "solution": "SELECT STATUS, COUNT(*) AS SHIPMENT_COUNT, SUM(VALUE_CREDITS) AS TOTAL_VALUE FROM CARGO_MANIFESTS GROUP BY STATUS",
+  "reward_text": "The summary snaps into focus — four distinct statuses, each with clear counts and credit values. Quartermaster Dax exhales slowly. 'Now I can see the damage. Those lost shipments are going to hurt, but at least we know the scale. Good work, Navigator.'"
+}
